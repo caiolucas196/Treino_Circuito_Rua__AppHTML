@@ -479,7 +479,7 @@
       <div class="reps-display">
         <div class="reps-current" id="reps-current">0</div>
         <div class="reps-sep">/</div>
-        <div class="reps-target">200</div>
+        <div class="reps-target">20</div>
       </div>
       <div class="progress-wrap"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
       <div class="progress-pct" id="prog-pct">0%</div>
