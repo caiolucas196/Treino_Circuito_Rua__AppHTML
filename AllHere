@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Treino Circuito</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --accent: #c8f065;
+    --accent-dim: rgba(200,240,101,0.15);
+    --accent-mid: rgba(200,240,101,0.4);
+    --text: #f0f0f0;
+    --text-muted: #888;
+    --text-faint: #444;
+    --danger: #ff6b5b;
+    --danger-dim: rgba(255,107,91,0.12);
+    --success: #c8f065;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  #app {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ---- SCREENS ---- */
+  .screen { display: none; flex-direction: column; height: 100%; }
+  .screen.active { display: flex; }
+
+  /* ---- START SCREEN ---- */
+  #screen-start {
+    justify-content: space-between;
+    padding: 48px 24px 40px;
+    background: var(--bg);
+  }
+
+  .start-top { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  .logo-mark {
+    width: 64px; height: 64px;
+    border: 2px solid var(--accent);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 32px;
+  }
+  .logo-mark svg { width: 32px; height: 32px; }
+
+  .start-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    line-height: 0.9;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .start-title span { color: var(--accent); }
+
+  .start-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 40px; }
+  .chip {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border: 1px solid var(--border2);
+    border-radius: 99px;
+    color: var(--text-muted);
+  }
+
+  .start-stats { display: flex; gap: 12px; margin-bottom: 32px; }
+  .start-stat {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+  }
+  .start-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); }
+  .start-stat-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .btn-start {
+    width: 100%;
+    padding: 20px;
+    background: var(--accent);
+    color: #0a0a0a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-start:active { opacity: 0.85; transform: scale(0.98); }
+
+  /* ---- WORKOUT SCREEN ---- */
+  #screen-workout {
+    padding: 0;
+    background: var(--bg);
+  }
+
+  .workout-header {
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .timers { display: flex; gap: 20px; }
+  .timer-block { text-align: center; }
+  .timer-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-faint); }
+  .timer-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .lap-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-mid);
+    border-radius: 8px;
+    padding: 4px 12px;
+    letter-spacing: 1px;
+  }
+
+  /* Exercise pills row */
+  .ex-track {
+    padding: 12px 20px;
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .ex-dot {
+    flex: 1;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--surface2);
+    transition: background 0.3s;
+    position: relative;
+  }
+  .ex-dot.done { background: var(--accent); }
+  .ex-dot.active { background: var(--accent-mid); }
+
+  /* Main exercise area */
+  .exercise-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  .ex-index {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+  }
+
+  .ex-name-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 20px;
+    transition: color 0.3s;
+  }
+  .ex-name-big.done { color: var(--accent); }
+
+  .reps-display {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .reps-current {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    line-height: 1;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .reps-sep { font-size: 32px; color: var(--text-faint); font-weight: 300; }
+  .reps-target { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--text-faint); }
+
+  .progress-wrap {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 99px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+    transition: width 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .progress-pct {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Completed overlay flash */
+  .done-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--accent-dim);
+    border-radius: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .done-flash.show { opacity: 1; }
+
+  /* ---- BUTTONS ---- */
+  .btn-area {
+    padding: 0 20px 16px;
+    flex-shrink: 0;
+  }
+
+  .big-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .btn-rep {
+    padding: 0;
+    height: 88px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.1s, transform 0.1s, border-color 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-rep:active { transform: scale(0.96); background: var(--surface2); }
+
+  .btn-rep-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .btn-rep-primary:active { background: #b8df55; }
+  .btn-rep-primary .btn-rep-num { color: #0a0a0a; }
+  .btn-rep-primary .btn-rep-lbl { color: rgba(0,0,0,0.5); }
+
+  .btn-rep-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .btn-rep-lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .small-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .btn-action {
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.1s, transform 0.1s;
+    text-align: center;
+  }
+  .btn-action:active { transform: scale(0.97); }
+  .btn-next { border-color: rgba(200,240,101,0.3); color: var(--accent); background: var(--accent-dim); }
+  .btn-reset { border-color: rgba(255,107,91,0.3); color: var(--danger); background: var(--danger-dim); }
+
+  .btn-voice {
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-faint);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-voice.listening {
+    border-color: rgba(255,107,91,0.4);
+    color: var(--danger);
+    background: var(--danger-dim);
+  }
+  .mic-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1s infinite;
+    display: none;
+  }
+  .btn-voice.listening .mic-dot { display: block; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ---- FINISH SCREEN ---- */
+  #screen-finish {
+    padding: 48px 24px 40px;
+    justify-content: space-between;
+  }
+
+  .finish-top { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .finish-eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 12px; }
+  .finish-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 0.95;
+    margin-bottom: 32px;
+  }
+
+  .finish-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+  .finish-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+  .finish-card-val { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--accent); }
+  .finish-card-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  .pending-section { margin-bottom: 24px; }
+  .pending-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; }
+  .pending-item {
+    padding: 10px 12px;
+    background: var(--danger-dim);
+    border: 1px solid rgba(255,107,91,0.2);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--danger);
+  }
+  .no-pending { font-size: 14px; color: var(--accent); }
+
+  /* ---- TOAST ---- */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 20px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- START -->
+  <div id="screen-start" class="screen active">
+    <div class="start-top">
+      <div class="logo-mark">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 24 L16 8 L24 24" stroke="#c8f065" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10.5 19 L21.5 19" stroke="#c8f065" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="start-title">TREINO<br><span>CIRCUITO</span></div>
+      <div class="start-sub">Circuito de rua. Sem parar. Sem desculpa.</div>
+      <div class="ex-chips">
+        <div class="chip">Flexões</div>
+        <div class="chip">Agachamentos</div>
+        <div class="chip">Barras</div>
+        <div class="chip">Abdominais</div>
+        <div class="chip">Burpees</div>
+        <div class="chip">Panturrilhas</div>
+      </div>
+      <div class="start-stats">
+        <div class="start-stat"><div class="start-stat-val">6</div><div class="start-stat-lbl">Exercícios</div></div>
+        <div class="start-stat"><div class="start-stat-val">200</div><div class="start-stat-lbl">Reps cada</div></div>
+        <div class="start-stat"><div class="start-stat-val">10</div><div class="start-stat-lbl">Voltas</div></div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startWorkout()">INICIAR TREINO</button>
+  </div>
+
+  <!-- WORKOUT -->
+  <div id="screen-workout" class="screen">
+    <div class="workout-header">
+      <div class="timers">
+        <div class="timer-block"><div class="timer-lbl">Exerc.</div><div class="timer-val" id="t-ex">00:00</div></div>
+        <div class="timer-block"><div class="timer-lbl">Volta</div><div class="timer-val" id="t-lap">00:00</div></div>
+        <div class="timer-block"><div class="timer-lbl">Total</div><div class="timer-val" id="t-total">00:00</div></div>
+      </div>
+      <div class="lap-badge" id="lap-badge">VOLTA 1</div>
+    </div>
+
+    <div class="ex-track" id="ex-track"></div>
+
+    <div class="exercise-main">
+      <div class="done-flash" id="done-flash"></div>
+      <div class="ex-index" id="ex-index">EXERCÍCIO 1 DE 6</div>
+      <div class="ex-name-big" id="ex-name">Flexões</div>
+      <div class="reps-display">
+        <div class="reps-current" id="reps-current">0</div>
+        <div class="reps-sep">/</div>
+        <div class="reps-target">200</div>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="progress-pct" id="prog-pct">0%</div>
+    </div>
+
+    <div class="btn-area">
+      <div class="big-btns">
+        <button class="btn-rep btn-rep-primary" onclick="addReps(20)">
+          <div class="btn-rep-num">+20</div>
+          <div class="btn-rep-lbl">Reps</div>
+        </button>
+        <button class="btn-rep" onclick="addReps(1)">
+          <div class="btn-rep-num">+1</div>
+          <div class="btn-rep-lbl">Rep</div>
+        </button>
+      </div>
+      <div class="small-btns">
+        <button class="btn-action btn-next" onclick="nextExercise()">Próximo ›</button>
+        <button class="btn-action btn-reset" onclick="resetWorkout()">Reiniciar</button>
+      </div>
+      <button class="btn-voice" id="voice-btn" onclick="toggleVoice()">
+        <div class="mic-dot"></div>
+        <span id="voice-label">🎙 Ativar voz</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- FINISH -->
+  <div id="screen-finish" class="screen">
+    <div class="finish-top">
+      <div class="finish-eyebrow">Treino concluído</div>
+      <div class="finish-title">MISSÃO<br>CUMPRIDA.</div>
+      <div class="finish-grid">
+        <div class="finish-card"><div class="finish-card-val" id="f-time">--:--</div><div class="finish-card-lbl">Tempo total</div></div>
+        <div class="finish-card"><div class="finish-card-val" id="f-laps">10/10</div><div class="finish-card-lbl">Voltas</div></div>
+      </div>
+      <div class="pending-section">
+        <div class="pending-title">Reps pendentes</div>
+        <div id="pending-list"></div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="resetWorkout()">NOVO TREINO</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EXERCISES = ['Flexões','Agachamentos','Barras','Abdominais','Burpees','Panturrilhas'];
+const TARGET = 200;
+const TOTAL_LAPS = 10;
+
+let S = {
+  lap: 1, exIndex: 0, reps: 0, completedInLap: 0,
+  pending: [], startTime: 0, lapStart: 0, exStart: 0,
+  timerInt: null, listening: false, recognition: null
+};
+
+function startWorkout() {
+  const now = Date.now();
+  S = { lap:1, exIndex:0, reps:0, completedInLap:0, pending:[], startTime:now, lapStart:now, exStart:now, timerInt:null, listening:false, recognition:null };
+  buildTrack();
+  render();
+  showScreen('workout');
+  S.timerInt = setInterval(tickTimers, 500);
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+function buildTrack() {
+  const t = document.getElementById('ex-track');
+  t.innerHTML = '';
+  EXERCISES.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'ex-dot';
+    d.id = 'dot-' + i;
+    t.appendChild(d);
+  });
+}
+
+function render() {
+  const pct = Math.min(100, Math.round(S.reps / TARGET * 100));
+  document.getElementById('ex-name').textContent = EXERCISES[S.exIndex];
+  document.getElementById('ex-name').className = 'ex-name-big' + (S.reps >= TARGET ? ' done' : '');
+  document.getElementById('reps-current').textContent = S.reps;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('lap-badge').textContent = 'VOLTA ' + S.lap;
+  document.getElementById('ex-index').textContent = 'EXERCÍCIO ' + (S.exIndex + 1) + ' DE ' + EXERCISES.length;
+  EXERCISES.forEach((_, i) => {
+    const d = document.getElementById('dot-' + i);
+    d.className = 'ex-dot' + (i < S.completedInLap ? ' done' : '') + (i === S.exIndex ? ' active' : '');
+  });
+}
+
+function tickTimers() {
+  const now = Date.now();
+  document.getElementById('t-total').textContent = fmt(now - S.startTime);
+  document.getElementById('t-lap').textContent = fmt(now - S.lapStart);
+  document.getElementById('t-ex').textContent = fmt(now - S.exStart);
+}
+
+function fmt(ms) {
+  const s = Math.floor(ms / 1000);
+  return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}
+
+function addReps(n) {
+  S.reps = Math.min(TARGET, S.reps + n);
+  render();
+  if (S.reps >= TARGET) {
+    flashDone();
+    vibrate();
+    showToast(EXERCISES[S.exIndex] + ' — concluído!');
+    setTimeout(() => advance(true), 700);
+  }
+}
+
+function flashDone() {
+  const f = document.getElementById('done-flash');
+  f.classList.add('show');
+  setTimeout(() => f.classList.remove('show'), 600);
+}
+
+function advance(completed) {
+  if (!completed) {
+    const missing = TARGET - S.reps;
+    if (missing > 0) S.pending.push({ ex: EXERCISES[S.exIndex], lap: S.lap, missing });
+  }
+  S.completedInLap++;
+  S.exIndex++;
+  S.reps = 0;
+  S.exStart = Date.now();
+
+  if (S.exIndex >= EXERCISES.length) {
+    S.lap++;
+    S.exIndex = 0;
+    S.completedInLap = 0;
+    S.lapStart = Date.now();
+    if (S.lap > TOTAL_LAPS) { finish(); return; }
+    showToast('Volta ' + (S.lap - 1) + ' completa! Bora!');
+    vibrate([100,60,100,60,200]);
+  }
+  render();
+}
+
+function nextExercise() { advance(false); }
+
+function finish() {
+  clearInterval(S.timerInt);
+  stopVoice();
+  document.getElementById('f-time').textContent = fmt(Date.now() - S.startTime);
+  document.getElementById('f-laps').textContent = (S.lap - 1) + '/' + TOTAL_LAPS;
+  const list = document.getElementById('pending-list');
+  list.innerHTML = '';
+  if (S.pending.length === 0) {
+    list.innerHTML = '<div class="no-pending">✓ Treino 100% completo!</div>';
+  } else {
+    S.pending.forEach(p => {
+      const d = document.createElement('div');
+      d.className = 'pending-item';
+      d.textContent = 'Volta ' + p.lap + ' · ' + p.ex + ': faltaram ' + p.missing + ' reps';
+      list.appendChild(d);
+    });
+  }
+  showScreen('finish');
+}
+
+function resetWorkout() {
+  clearInterval(S.timerInt);
+  stopVoice();
+  showScreen('start');
+}
+
+function vibrate(p) { if (navigator.vibrate) navigator.vibrate(p || [200]); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function toggleVoice() {
+  if (S.listening) { stopVoice(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Voz não suportada neste browser'); return; }
+  const r = new SR();
+  r.lang = 'pt-BR';
+  r.continuous = true;
+  r.interimResults = false;
+  r.onresult = e => handleVoice(e.results[e.results.length-1][0].transcript.trim().toLowerCase());
+  r.onerror = () => {};
+  r.onend = () => { if (S.listening) r.start(); };
+  r.start();
+  S.recognition = r;
+  S.listening = true;
+  document.getElementById('voice-btn').classList.add('listening');
+  document.getElementById('voice-label').textContent = 'Escutando... (toque para parar)';
+}
+
+function stopVoice() {
+  if (S.recognition) { try { S.recognition.stop(); } catch(e){} }
+  S.listening = false;
+  const btn = document.getElementById('voice-btn');
+  if (btn) { btn.classList.remove('listening'); document.getElementById('voice-label').textContent = '🎙 Ativar voz'; }
+}
+
+function handleVoice(txt) {
+  if (/conclu[ií]do|feito|completo|pronto/.test(txt)) {
+    S.reps = TARGET; render(); flashDone(); vibrate();
+    showToast('Voz: concluído ✓');
+    setTimeout(() => advance(true), 700);
+  } else if (/falt(am?|ou)/.test(txt)) {
+    const m = txt.match(/\d+/);
+    if (m) { S.reps = Math.max(0, TARGET - parseInt(m[0])); render(); showToast('Voz: faltam ' + m[0]); }
+  } else if (/pr[oó]ximo|pular|skip/.test(txt)) {
+    showToast('Voz: próximo'); advance(false);
+  } else if (/pausar|pausa/.test(txt)) {
+    showToast('Voz: pausado');
+  } else if (/retomar|continuar/.test(txt)) {
+    showToast('Voz: retomado');
+  }
+}
+</script>
+</body>
+</html>
